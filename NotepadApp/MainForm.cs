@@ -6,6 +6,7 @@ namespace NotepadApp;
 public partial class MainForm : Form
 {
     private readonly NoteManager _manager = new NoteManager();
+    private readonly NoteStorage _storage = new NoteStorage();
 
     /// <summary>Düzenleme alanında açık olan not. Yeni not yazılıyorsa null.</summary>
     private Note? _currentNote;
@@ -19,7 +20,20 @@ public partial class MainForm : Form
 
         cmbCategory.Items.AddRange(new object[] { "Genel", "Okul", "İş", "Kişisel" });
         ClearEditor();
+    }
+
+    /// <summary>Uygulama açılınca notlar dosyadan otomatik yüklenir.</summary>
+    private void MainForm_Load(object? sender, EventArgs e)
+    {
+        _manager.SetNotes(_storage.Load());
         RefreshList();
+        SetStatus($"{_manager.Count} not yüklendi.");
+    }
+
+    /// <summary>Her değişiklikten sonra çağrılır; notlar hemen dosyaya yazılır (otomatik kaydetme).</summary>
+    private void SaveToFile()
+    {
+        _storage.Save(_manager.Notes);
     }
 
     private void btnNew_Click(object? sender, EventArgs e)
@@ -56,6 +70,7 @@ public partial class MainForm : Form
             SetStatus("Not güncellendi: " + title);
         }
 
+        SaveToFile();
         RefreshList();
         ShowNote(_currentNote);
     }
@@ -75,6 +90,7 @@ public partial class MainForm : Form
             return;
 
         _manager.Delete(_currentNote);
+        SaveToFile();
         SetStatus("Not silindi: " + _currentNote.Title);
         ClearEditor();
         RefreshList();

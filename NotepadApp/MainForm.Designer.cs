@@ -244,6 +244,11 @@ partial class MainForm
         // txtContent
         //
         txtContent.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        txtContent.AcceptsTab = true;   // yazarken Tab metne sekme eklesin (gezinme MainForm.cs içinde)
+        txtContent.Enter += txtContent_Enter;
+        txtContent.MouseDown += txtContent_MouseDown;
+        txtContent.KeyPress += txtContent_KeyPress;
+        txtContent.KeyDown += txtContent_KeyDown;
         txtContent.Font = new Font("Segoe UI", 10.5F);
         txtContent.Location = new Point(276, 96);
         txtContent.Name = "txtContent";

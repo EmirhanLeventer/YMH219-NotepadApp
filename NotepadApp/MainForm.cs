@@ -19,11 +19,45 @@ public partial class MainForm : Form
     private const string AllCategoriesText = "Tümü";
     private static readonly string[] DefaultCategories = { "Genel", "Okul", "İş", "Kişisel" };
 
+    /// <summary>
+    /// İçerik kutusunda yazmaya başlandı mı? false iken Tab bir sonraki kontrole geçer (gezinme),
+    /// true iken metne sekme ekler (yazma).
+    /// </summary>
+    private bool _isWritingContent;
+
     public MainForm()
     {
         InitializeComponent();
 
         ClearEditor();
+    }
+
+    // İçerik kutusuna (Tab ile veya fareyle) her girişte önce "gezinme" kabul edilir.
+    private void txtContent_Enter(object? sender, EventArgs e)
+    {
+        _isWritingContent = false;
+    }
+
+    // Fareyle metnin içine tıklandıysa veya bir harf yazıldıysa artık "yazma" durumundayız.
+    private void txtContent_MouseDown(object? sender, MouseEventArgs e)
+    {
+        _isWritingContent = true;
+    }
+
+    private void txtContent_KeyPress(object? sender, KeyPressEventArgs e)
+    {
+        if (e.KeyChar != '\t')
+            _isWritingContent = true;
+    }
+
+    /// <summary>Gezinirken gelen Tab sekme eklemez, odağı sonraki (Shift+Tab ile önceki) kontrole taşır.</summary>
+    private void txtContent_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Tab && !e.Control && !_isWritingContent)
+        {
+            SelectNextControl(txtContent, !e.Shift, true, true, true);
+            e.SuppressKeyPress = true;   // sekme karakteri metne eklenmesin
+        }
     }
 
     /// <summary>Uygulama açılınca notlar dosyadan otomatik yüklenir.</summary>

@@ -366,6 +366,7 @@ partial class MainForm
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Not Defteri";
         Load += MainForm_Load;
+        FormClosing += MainForm_FormClosing;
         menuStrip.ResumeLayout(false);
         menuStrip.PerformLayout();
         statusStrip.ResumeLayout(false);

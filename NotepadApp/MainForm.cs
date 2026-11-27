@@ -97,6 +97,9 @@ public partial class MainForm : Form
     /// <summary>Seçilen JSON dosyasındaki notları yükler (mevcut notların yerine).</summary>
     private void btnLoadFile_Click(object? sender, EventArgs e)
     {
+        if (!ConfirmUnsavedChanges())
+            return;
+
         using var dialog = new OpenFileDialog();
         dialog.Filter = "JSON dosyası (*.json)|*.json";
 
@@ -133,12 +136,24 @@ public partial class MainForm : Form
 
     private void btnNew_Click(object? sender, EventArgs e)
     {
+        if (!ConfirmUnsavedChanges())
+            return;
+
         ClearEditor();
         lstNotes.ClearSelected();
         txtTitle.Focus();
     }
 
     private void btnSave_Click(object? sender, EventArgs e)
+    {
+        SaveCurrentNote();
+    }
+
+    /// <summary>
+    /// Düzenleme alanındaki notu kaydeder (yeni ise ekler, değilse günceller).
+    /// Başlık boşsa kaydetmez ve false döndürür.
+    /// </summary>
+    private bool SaveCurrentNote()
     {
         string title = txtTitle.Text.Trim();
         string category = cmbCategory.Text.Trim();
@@ -148,7 +163,7 @@ public partial class MainForm : Form
             MessageBox.Show("Lütfen notun başlığını yazın.", "Başlık boş",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtTitle.Focus();
-            return;
+            return false;
         }
 
         if (category == "")
@@ -168,6 +183,46 @@ public partial class MainForm : Form
         SaveToFile();
         RefreshList();
         ShowNote(_currentNote);
+        return true;
+    }
+
+    /// <summary>Düzenleme alanında kaydedilmemiş bir değişiklik var mı?</summary>
+    private bool HasUnsavedChanges()
+    {
+        string title = txtTitle.Text.Trim();
+
+        // Yeni not: bir şey yazıldıysa değişiklik var demektir.
+        if (_currentNote == null)
+            return title != "" || txtContent.Text.Trim() != "";
+
+        return title != _currentNote.Title
+            || txtContent.Text != _currentNote.Content
+            || cmbCategory.Text.Trim() != _currentNote.Category;
+    }
+
+    /// <summary>
+    /// Kaydedilmemiş değişiklik varsa kullanıcıya sorar.
+    /// Evet: kaydet ve devam et, Hayır: kaydetmeden devam et, İptal: devam etme (false).
+    /// </summary>
+    private bool ConfirmUnsavedChanges()
+    {
+        if (!HasUnsavedChanges())
+            return true;
+
+        DialogResult answer = MessageBox.Show("Bu notta kaydedilmemiş değişiklikler var. Kaydedilsin mi?",
+                                              "Kaydedilmemiş değişiklik",
+                                              MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+        if (answer == DialogResult.Yes)
+            return SaveCurrentNote();
+
+        return answer == DialogResult.No;
+    }
+
+    /// <summary>Pencere kapanırken kaydedilmemiş değişiklik varsa sorulur; İptal denirse kapanmaz.</summary>
+    private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
+    {
+        if (!ConfirmUnsavedChanges())
+            e.Cancel = true;
     }
 
     private void btnDelete_Click(object? sender, EventArgs e)
@@ -249,8 +304,19 @@ public partial class MainForm : Form
         if (_isRefreshing)
             return;
 
-        if (lstNotes.SelectedItem is Note note)
-            ShowNote(note);
+        if (lstNotes.SelectedItem is not Note note || note == _currentNote)
+            return;
+
+        // Açık notta kaydedilmemiş değişiklik varsa önce sorulur.
+        // İptal denirse eski not seçili kalır.
+        if (!ConfirmUnsavedChanges())
+        {
+            RefreshList();
+            return;
+        }
+
+        ShowNote(note);
+        RefreshList();   // kaydedildiyse sıralama değişmiş olabilir, seçim yeni notta kalır
     }
 
     /// <summary>Seçilen notu düzenleme alanına yazar.</summary>

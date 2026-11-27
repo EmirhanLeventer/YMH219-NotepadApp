@@ -25,26 +25,52 @@ public class NoteStorage
         FilePath = Path.Combine(folder, "notlar.json");
     }
 
-    /// <summary>
-    /// Notları dosyadan okur. Dosya yoksa boş liste döner.
-    /// </summary>
+    /// <summary>Varsayılan dosyadan okur. Dosya yoksa boş liste döner.</summary>
     public List<Note> Load()
     {
         if (!File.Exists(FilePath))
             return new List<Note>();
 
-        string json = File.ReadAllText(FilePath);
+        return LoadFrom(FilePath);
+    }
+
+    /// <summary>Varsayılan dosyaya yazar.</summary>
+    public void Save(List<Note> notes)
+    {
+        SaveTo(FilePath, notes);
+    }
+
+    /// <summary>
+    /// Verilen dosyadan notları okur.
+    /// Dosya bozuksa JsonException, okunamıyorsa IOException fırlatır (form yakalar).
+    /// </summary>
+    public List<Note> LoadFrom(string path)
+    {
+        string json = File.ReadAllText(path);
         return JsonSerializer.Deserialize<List<Note>>(json, JsonOptions) ?? new List<Note>();
     }
 
-    public void Save(List<Note> notes)
+    public void SaveTo(string path, List<Note> notes)
     {
         // Klasör yoksa oluşturulur (ilk çalıştırmada AppData altında klasör yoktur).
-        string? folder = Path.GetDirectoryName(FilePath);
+        string? folder = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(folder))
             Directory.CreateDirectory(folder);
 
         string json = JsonSerializer.Serialize(notes, JsonOptions);
-        File.WriteAllText(FilePath, json);
+        File.WriteAllText(path, json);
+    }
+
+    /// <summary>
+    /// Bozuk dosyayı silmek yerine adını değiştirir (notlar.json.bozuk),
+    /// böylece içindeki yazılar kaybolmaz ve uygulama boş bir dosyayla devam edebilir.
+    /// Yedeğin yolunu döndürür.
+    /// </summary>
+    public string BackupCorruptFile()
+    {
+        string backupPath = FilePath + ".bozuk";
+        File.Copy(FilePath, backupPath, true);   // true: eski yedek varsa üzerine yaz
+        File.Delete(FilePath);
+        return backupPath;
     }
 }

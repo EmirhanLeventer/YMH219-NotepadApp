@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace NotepadApp;
 
 /// <summary>
@@ -25,15 +27,106 @@ public partial class MainForm : Form
     /// <summary>Uygulama açılınca notlar dosyadan otomatik yüklenir.</summary>
     private void MainForm_Load(object? sender, EventArgs e)
     {
-        _manager.SetNotes(_storage.Load());
+        try
+        {
+            _manager.SetNotes(_storage.Load());
+            SetStatus($"{_manager.Count} not yüklendi.");
+        }
+        catch (JsonException)
+        {
+            // Dosya bozuk (ör. elle değiştirilmiş): yedeğini al, boş listeyle devam et.
+            string message = "Not dosyası bozuk olduğu için okunamadı. Boş bir not listesiyle başlanıyor.";
+            try
+            {
+                message += "\n\nBozuk dosyanın yedeği: " + _storage.BackupCorruptFile();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                message += "\n\nBozuk dosyanın yedeği alınamadı: " + ex.Message;
+            }
+            MessageBox.Show(message, "Bozuk dosya", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            SetStatus("Bozuk dosya yedeklendi, boş listeyle başlandı.");
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            ShowError("Not dosyası okunamadı: " + ex.Message);
+        }
+
         RefreshList();
-        SetStatus($"{_manager.Count} not yüklendi.");
     }
 
-    /// <summary>Her değişiklikten sonra çağrılır; notlar hemen dosyaya yazılır (otomatik kaydetme).</summary>
+    /// <summary>
+    /// Her değişiklikten sonra çağrılır; notlar hemen dosyaya yazılır (otomatik kaydetme).
+    /// Yazılamazsa kullanıcıya bildirir, notlar bellekte kalır.
+    /// </summary>
     private void SaveToFile()
     {
-        _storage.Save(_manager.Notes);
+        try
+        {
+            _storage.Save(_manager.Notes);
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            ShowError("Notlar dosyaya kaydedilemedi: " + ex.Message);
+        }
+    }
+
+    /// <summary>Tüm notları kullanıcının seçtiği bir JSON dosyasına kaydeder (yedek almak için).</summary>
+    private void btnSaveFile_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new SaveFileDialog();
+        dialog.Filter = "JSON dosyası (*.json)|*.json";
+        dialog.FileName = "notlar_yedek.json";
+
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        try
+        {
+            _storage.SaveTo(dialog.FileName, _manager.Notes);
+            SetStatus($"{_manager.Count} not kaydedildi: {Path.GetFileName(dialog.FileName)}");
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            ShowError("Dosya kaydedilemedi: " + ex.Message);
+        }
+    }
+
+    /// <summary>Seçilen JSON dosyasındaki notları yükler (mevcut notların yerine).</summary>
+    private void btnLoadFile_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new OpenFileDialog();
+        dialog.Filter = "JSON dosyası (*.json)|*.json";
+
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        List<Note> notes;
+        try
+        {
+            notes = _storage.LoadFrom(dialog.FileName);
+        }
+        catch (JsonException)
+        {
+            ShowError("Seçilen dosya geçerli bir not dosyası değil (bozuk veya farklı biçimde).");
+            return;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            ShowError("Dosya okunamadı: " + ex.Message);
+            return;
+        }
+
+        DialogResult answer = MessageBox.Show($"Dosyada {notes.Count} not var. Mevcut notların yerine bunlar yüklensin mi?",
+                                              "Yükleme onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (answer != DialogResult.Yes)
+            return;
+
+        _manager.SetNotes(notes);
+        SaveToFile();
+        ClearEditor();
+        RefreshList();
+        SetStatus($"{notes.Count} not yüklendi: {Path.GetFileName(dialog.FileName)}");
     }
 
     private void btnNew_Click(object? sender, EventArgs e)
@@ -139,6 +232,11 @@ public partial class MainForm : Form
 
         _isRefreshing = false;
         lblCount.Text = $"Toplam: {_manager.Count} not";
+    }
+
+    private void ShowError(string text)
+    {
+        MessageBox.Show(text, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     private void SetStatus(string text)

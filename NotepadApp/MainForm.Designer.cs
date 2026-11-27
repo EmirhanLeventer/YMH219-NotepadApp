@@ -38,6 +38,8 @@ partial class MainForm
         btnNew = new Button();
         btnSave = new Button();
         btnDelete = new Button();
+        btnSaveFile = new Button();
+        btnLoadFile = new Button();
         statusStrip = new StatusStrip();
         lblCount = new ToolStripStatusLabel();
         lblStatus = new ToolStripStatusLabel();
@@ -50,7 +52,7 @@ partial class MainForm
         lstNotes.IntegralHeight = false;
         lstNotes.Location = new Point(12, 12);
         lstNotes.Name = "lstNotes";
-        lstNotes.Size = new Size(250, 486);
+        lstNotes.Size = new Size(250, 452);
         lstNotes.TabIndex = 0;
         lstNotes.SelectedIndexChanged += lstNotes_SelectedIndexChanged;
         //
@@ -136,6 +138,28 @@ partial class MainForm
         btnDelete.UseVisualStyleBackColor = true;
         btnDelete.Click += btnDelete_Click;
         //
+        // btnSaveFile
+        //
+        btnSaveFile.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        btnSaveFile.Location = new Point(12, 471);
+        btnSaveFile.Name = "btnSaveFile";
+        btnSaveFile.Size = new Size(122, 27);
+        btnSaveFile.TabIndex = 8;
+        btnSaveFile.Text = "Dosyaya Kaydet...";
+        btnSaveFile.UseVisualStyleBackColor = true;
+        btnSaveFile.Click += btnSaveFile_Click;
+        //
+        // btnLoadFile
+        //
+        btnLoadFile.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        btnLoadFile.Location = new Point(140, 471);
+        btnLoadFile.Name = "btnLoadFile";
+        btnLoadFile.Size = new Size(122, 27);
+        btnLoadFile.TabIndex = 9;
+        btnLoadFile.Text = "Dosyadan Yükle...";
+        btnLoadFile.UseVisualStyleBackColor = true;
+        btnLoadFile.Click += btnLoadFile_Click;
+        //
         // statusStrip
         //
         statusStrip.Items.AddRange(new ToolStripItem[] { lblCount, lblStatus });
@@ -170,6 +194,8 @@ partial class MainForm
         Controls.Add(btnNew);
         Controls.Add(btnSave);
         Controls.Add(btnDelete);
+        Controls.Add(btnSaveFile);
+        Controls.Add(btnLoadFile);
         Controls.Add(statusStrip);
         MinimumSize = new Size(760, 420);
         Name = "MainForm";
@@ -194,6 +220,8 @@ partial class MainForm
     private Button btnNew;
     private Button btnSave;
     private Button btnDelete;
+    private Button btnSaveFile;
+    private Button btnLoadFile;
     private StatusStrip statusStrip;
     private ToolStripStatusLabel lblCount;
     private ToolStripStatusLabel lblStatus;

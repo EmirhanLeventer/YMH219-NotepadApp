@@ -28,6 +28,10 @@ partial class MainForm
     /// </summary>
     private void InitializeComponent()
     {
+        lblSearch = new Label();
+        txtSearch = new TextBox();
+        lblFilter = new Label();
+        cmbFilter = new ComboBox();
         lstNotes = new ListBox();
         lblTitle = new Label();
         txtTitle = new TextBox();
@@ -47,13 +51,45 @@ partial class MainForm
         statusStrip.SuspendLayout();
         SuspendLayout();
         //
+        // lblSearch
+        //
+        lblSearch.AutoSize = true;
+        lblSearch.Location = new Point(12, 15);
+        lblSearch.Name = "lblSearch";
+        lblSearch.Text = "Ara:";
+        //
+        // txtSearch
+        //
+        txtSearch.Location = new Point(76, 12);
+        txtSearch.Name = "txtSearch";
+        txtSearch.PlaceholderText = "başlık veya içerik";
+        txtSearch.Size = new Size(186, 23);
+        txtSearch.TabIndex = 10;
+        txtSearch.TextChanged += txtSearch_TextChanged;
+        //
+        // lblFilter
+        //
+        lblFilter.AutoSize = true;
+        lblFilter.Location = new Point(12, 44);
+        lblFilter.Name = "lblFilter";
+        lblFilter.Text = "Kategori:";
+        //
+        // cmbFilter
+        //
+        cmbFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbFilter.Location = new Point(76, 41);
+        cmbFilter.Name = "cmbFilter";
+        cmbFilter.Size = new Size(186, 23);
+        cmbFilter.TabIndex = 11;
+        cmbFilter.SelectedIndexChanged += cmbFilter_SelectedIndexChanged;
+        //
         // lstNotes
         //
         lstNotes.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
         lstNotes.IntegralHeight = false;
-        lstNotes.Location = new Point(12, 12);
+        lstNotes.Location = new Point(12, 72);
         lstNotes.Name = "lstNotes";
-        lstNotes.Size = new Size(250, 452);
+        lstNotes.Size = new Size(250, 392);
         lstNotes.TabIndex = 0;
         lstNotes.SelectedIndexChanged += lstNotes_SelectedIndexChanged;
         //
@@ -196,6 +232,10 @@ partial class MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(820, 530);
+        Controls.Add(lblSearch);
+        Controls.Add(txtSearch);
+        Controls.Add(lblFilter);
+        Controls.Add(cmbFilter);
         Controls.Add(lstNotes);
         Controls.Add(lblTitle);
         Controls.Add(txtTitle);
@@ -223,6 +263,10 @@ partial class MainForm
 
     #endregion
 
+    private Label lblSearch;
+    private TextBox txtSearch;
+    private Label lblFilter;
+    private ComboBox cmbFilter;
     private ListBox lstNotes;
     private Label lblTitle;
     private TextBox txtTitle;

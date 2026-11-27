@@ -16,11 +16,13 @@ public partial class MainForm : Form
     /// <summary>Liste yenilenirken SelectedIndexChanged olayının çalışmaması için.</summary>
     private bool _isRefreshing;
 
+    private const string AllCategoriesText = "Tümü";
+    private static readonly string[] DefaultCategories = { "Genel", "Okul", "İş", "Kişisel" };
+
     public MainForm()
     {
         InitializeComponent();
 
-        cmbCategory.Items.AddRange(new object[] { "Genel", "Okul", "İş", "Kişisel" });
         ClearEditor();
     }
 
@@ -225,6 +227,18 @@ public partial class MainForm : Form
         return title;
     }
 
+    // Arama kutusuna her harf yazıldığında veya kategori seçildiğinde liste süzülür.
+    private void txtSearch_TextChanged(object? sender, EventArgs e)
+    {
+        RefreshList();
+    }
+
+    private void cmbFilter_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (!_isRefreshing)
+            RefreshList();
+    }
+
     private void lstNotes_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (_isRefreshing)
@@ -254,20 +268,59 @@ public partial class MainForm : Form
         lblDates.Text = "Yeni not";
     }
 
-    /// <summary>Not listesini yeniden doldurur, açık olan not seçili kalır.</summary>
+    /// <summary>
+    /// Not listesini arama metni ve kategori filtresine göre yeniden doldurur.
+    /// Açık olan not listede varsa seçili kalır.
+    /// </summary>
     private void RefreshList()
     {
         _isRefreshing = true;
 
+        RefreshCategories();
+
+        string category = cmbFilter.SelectedIndex > 0 ? cmbFilter.Text : "";
+        List<Note> notes = _manager.Search(txtSearch.Text, category);
+
         lstNotes.Items.Clear();
-        foreach (Note note in _manager.Notes)
+        foreach (Note note in notes)
             lstNotes.Items.Add(note);
 
-        if (_currentNote != null)
+        if (_currentNote != null && notes.Contains(_currentNote))
             lstNotes.SelectedItem = _currentNote;
 
         _isRefreshing = false;
-        lblCount.Text = $"Toplam: {_manager.Count} not";
+
+        if (notes.Count == _manager.Count)
+            lblCount.Text = $"Toplam: {_manager.Count} not";
+        else
+            lblCount.Text = $"Gösterilen: {notes.Count} / {_manager.Count} not";
+    }
+
+    /// <summary>
+    /// Kategori listelerini günceller: filtre listesi = "Tümü" + kullanılan kategoriler,
+    /// düzenleme listesi = varsayılan kategoriler + kullanıcının eklediği yeni kategoriler.
+    /// </summary>
+    private void RefreshCategories()
+    {
+        List<string> used = _manager.GetCategories();
+
+        string selectedFilter = cmbFilter.Text;
+        cmbFilter.Items.Clear();
+        cmbFilter.Items.Add(AllCategoriesText);
+        foreach (string c in used)
+            cmbFilter.Items.Add(c);
+        int index = cmbFilter.Items.IndexOf(selectedFilter);
+        cmbFilter.SelectedIndex = index >= 0 ? index : 0;
+
+        string editorText = cmbCategory.Text;
+        cmbCategory.Items.Clear();
+        cmbCategory.Items.AddRange(DefaultCategories);
+        foreach (string c in used)
+        {
+            if (!cmbCategory.Items.Contains(c))
+                cmbCategory.Items.Add(c);
+        }
+        cmbCategory.Text = editorText;
     }
 
     private void ShowError(string text)

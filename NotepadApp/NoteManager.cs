@@ -35,6 +35,32 @@ public class NoteManager
         _notes.Remove(note);
     }
 
+    /// <summary>
+    /// Başlığında veya içeriğinde aranan metin geçen notları döndürür.
+    /// category boşsa tüm kategoriler, doluysa yalnızca o kategori.
+    /// </summary>
+    public List<Note> Search(string text, string category)
+    {
+        text = text.Trim();
+
+        return Notes.Where(n =>
+                (text == "" ||
+                 n.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase) ||
+                 n.Content.Contains(text, StringComparison.CurrentCultureIgnoreCase)) &&
+                (category == "" || n.Category == category))
+            .ToList();
+    }
+
+    /// <summary>Notlarda kullanılan kategoriler, alfabetik ve tekrarsız.</summary>
+    public List<string> GetCategories()
+    {
+        return _notes.Select(n => n.Category)
+                     .Where(c => c != "")
+                     .Distinct()
+                     .OrderBy(c => c)
+                     .ToList();
+    }
+
     /// <summary>Var olan listeyi tamamen değiştirir (dosyadan yüklerken kullanılır).</summary>
     public void SetNotes(List<Note> notes)
     {

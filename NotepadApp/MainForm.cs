@@ -189,6 +189,42 @@ public partial class MainForm : Form
         RefreshList();
     }
 
+    /// <summary>Seçili notu .txt dosyası olarak dışa aktarır.</summary>
+    private void btnExport_Click(object? sender, EventArgs e)
+    {
+        if (_currentNote == null)
+        {
+            MessageBox.Show("Dışa aktarmak için listeden bir not seçin.", "Not seçilmedi",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog();
+        dialog.Filter = "Metin dosyası (*.txt)|*.txt";
+        dialog.FileName = MakeFileName(_currentNote.Title) + ".txt";
+
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        try
+        {
+            NoteExporter.ExportToText(_currentNote, dialog.FileName);
+            SetStatus("Dışa aktarıldı: " + Path.GetFileName(dialog.FileName));
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            ShowError("Dosya yazılamadı: " + ex.Message);
+        }
+    }
+
+    /// <summary>Başlıktaki dosya adında kullanılamayan karakterleri (\ / : * ? " vb.) alt çizgiyle değiştirir.</summary>
+    private static string MakeFileName(string title)
+    {
+        foreach (char c in Path.GetInvalidFileNameChars())
+            title = title.Replace(c, '_');
+        return title;
+    }
+
     private void lstNotes_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (_isRefreshing)

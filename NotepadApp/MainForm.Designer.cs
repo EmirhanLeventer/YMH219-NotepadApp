@@ -38,6 +38,7 @@ partial class MainForm
         btnNew = new Button();
         btnSave = new Button();
         btnDelete = new Button();
+        btnExport = new Button();
         btnSaveFile = new Button();
         btnLoadFile = new Button();
         statusStrip = new StatusStrip();
@@ -138,6 +139,17 @@ partial class MainForm
         btnDelete.UseVisualStyleBackColor = true;
         btnDelete.Click += btnDelete_Click;
         //
+        // btnExport
+        //
+        btnExport.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        btnExport.Location = new Point(564, 471);
+        btnExport.Name = "btnExport";
+        btnExport.Size = new Size(120, 27);
+        btnExport.TabIndex = 7;
+        btnExport.Text = "TXT Dışa Aktar...";
+        btnExport.UseVisualStyleBackColor = true;
+        btnExport.Click += btnExport_Click;
+        //
         // btnSaveFile
         //
         btnSaveFile.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
@@ -194,6 +206,7 @@ partial class MainForm
         Controls.Add(btnNew);
         Controls.Add(btnSave);
         Controls.Add(btnDelete);
+        Controls.Add(btnExport);
         Controls.Add(btnSaveFile);
         Controls.Add(btnLoadFile);
         Controls.Add(statusStrip);
@@ -220,6 +233,7 @@ partial class MainForm
     private Button btnNew;
     private Button btnSave;
     private Button btnDelete;
+    private Button btnExport;
     private Button btnSaveFile;
     private Button btnLoadFile;
     private StatusStrip statusStrip;

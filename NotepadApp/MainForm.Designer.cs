@@ -40,6 +40,10 @@ partial class MainForm
         menuExit = new ToolStripMenuItem();
         menuEdit = new ToolStripMenuItem();
         menuDelete = new ToolStripMenuItem();
+        menuFormat = new ToolStripMenuItem();
+        menuBold = new ToolStripMenuItem();
+        menuItalic = new ToolStripMenuItem();
+        menuUnderline = new ToolStripMenuItem();
         lblSearch = new Label();
         txtSearch = new TextBox();
         lblFilter = new Label();
@@ -66,7 +70,7 @@ partial class MainForm
         //
         // menuStrip
         //
-        menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuEdit });
+        menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuEdit, menuFormat });
         menuStrip.Location = new Point(0, 0);
         menuStrip.Name = "menuStrip";
         menuStrip.Size = new Size(820, 24);
@@ -128,6 +132,33 @@ partial class MainForm
         menuDelete.Name = "menuDelete";
         menuDelete.Text = "Notu Sil";
         menuDelete.Click += btnDelete_Click;
+        //
+        // menuFormat
+        //
+        menuFormat.DropDownItems.AddRange(new ToolStripItem[] { menuBold, menuItalic, menuUnderline });
+        menuFormat.Name = "menuFormat";
+        menuFormat.Text = "&Biçim";
+        //
+        // menuBold
+        //
+        menuBold.Name = "menuBold";
+        menuBold.ShortcutKeys = Keys.Control | Keys.B;
+        menuBold.Text = "Kalın";
+        menuBold.Click += menuBold_Click;
+        //
+        // menuItalic
+        //
+        menuItalic.Name = "menuItalic";
+        menuItalic.ShortcutKeys = Keys.Control | Keys.I;
+        menuItalic.Text = "İtalik";
+        menuItalic.Click += menuItalic_Click;
+        //
+        // menuUnderline
+        //
+        menuUnderline.Name = "menuUnderline";
+        menuUnderline.ShortcutKeys = Keys.Control | Keys.U;
+        menuUnderline.Text = "Altı Çizili";
+        menuUnderline.Click += menuUnderline_Click;
         //
         // lblSearch
         //
@@ -357,6 +388,10 @@ partial class MainForm
     private ToolStripMenuItem menuExit;
     private ToolStripMenuItem menuEdit;
     private ToolStripMenuItem menuDelete;
+    private ToolStripMenuItem menuFormat;
+    private ToolStripMenuItem menuBold;
+    private ToolStripMenuItem menuItalic;
+    private ToolStripMenuItem menuUnderline;
     private Label lblSearch;
     private TextBox txtSearch;
     private Label lblFilter;

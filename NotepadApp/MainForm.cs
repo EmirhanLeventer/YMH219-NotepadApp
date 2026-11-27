@@ -156,12 +156,12 @@ public partial class MainForm : Form
 
         if (_currentNote == null)
         {
-            _currentNote = _manager.Add(title, txtContent.Text, category);
+            _currentNote = _manager.Add(title, txtContent.Text, category, txtContent.Rtf ?? "");
             SetStatus("Yeni not eklendi: " + title);
         }
         else
         {
-            _manager.Update(_currentNote, title, txtContent.Text, category);
+            _manager.Update(_currentNote, title, txtContent.Text, category, txtContent.Rtf ?? "");
             SetStatus("Not güncellendi: " + title);
         }
 
@@ -259,8 +259,43 @@ public partial class MainForm : Form
         _currentNote = note;
         txtTitle.Text = note.Title;
         cmbCategory.Text = note.Category;
-        txtContent.Text = note.Content;
+        ShowContent(note);
         lblDates.Text = $"Oluşturma: {note.CreatedAt:dd.MM.yy HH:mm}   Düzenleme: {note.UpdatedAt:dd.MM.yy HH:mm}";
+    }
+
+    /// <summary>Not biçimliyse RTF hâli, değilse düz metni gösterilir.</summary>
+    private void ShowContent(Note note)
+    {
+        if (string.IsNullOrEmpty(note.Rtf))
+        {
+            txtContent.Text = note.Content;
+            return;
+        }
+
+        try
+        {
+            txtContent.Rtf = note.Rtf;
+        }
+        catch (ArgumentException)
+        {
+            // RTF bozuksa (ör. dosya elle değiştirilmiş) en azından düz metin gösterilir.
+            txtContent.Text = note.Content;
+        }
+    }
+
+    // Biçim menüsü: seçili yazıya kalın / italik / altı çizili uygular veya kaldırır.
+    private void menuBold_Click(object? sender, EventArgs e) => ToggleStyle(FontStyle.Bold);
+    private void menuItalic_Click(object? sender, EventArgs e) => ToggleStyle(FontStyle.Italic);
+    private void menuUnderline_Click(object? sender, EventArgs e) => ToggleStyle(FontStyle.Underline);
+
+    private void ToggleStyle(FontStyle style)
+    {
+        // Seçimde farklı yazı tipleri karışıksa SelectionFont null olur; o zaman kutunun yazı tipi esas alınır.
+        Font current = txtContent.SelectionFont ?? txtContent.Font;
+
+        // ^ (XOR): stil varsa kaldırır, yoksa ekler. Diğer stiller (ör. kalın + italik) korunur.
+        txtContent.SelectionFont = new Font(current, current.Style ^ style);
+        txtContent.Focus();
     }
 
     /// <summary>Düzenleme alanını yeni not için boşaltır.</summary>
@@ -270,6 +305,7 @@ public partial class MainForm : Form
         txtTitle.Clear();
         cmbCategory.Text = "Genel";
         txtContent.Clear();
+        txtContent.SelectionFont = txtContent.Font;   // önceki notun kalın/italik ayarı kalmasın
         lblDates.Text = "Yeni not";
     }
 

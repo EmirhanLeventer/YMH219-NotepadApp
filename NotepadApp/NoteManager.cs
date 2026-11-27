@@ -13,19 +13,21 @@ public class NoteManager
 
     public int Count => _notes.Count;
 
-    public Note Add(string title, string content, string category)
+    public Note Add(string title, string content, string category, string rtf)
     {
         var note = new Note(title, content, category);
+        note.Rtf = rtf;
         note.Id = NextId();
         _notes.Add(note);
         return note;
     }
 
     /// <summary>Notun alanlarını değiştirir ve düzenleme tarihini günceller.</summary>
-    public void Update(Note note, string title, string content, string category)
+    public void Update(Note note, string title, string content, string category, string rtf)
     {
         note.Title = title;
         note.Content = content;
+        note.Rtf = rtf;
         note.Category = category;
         note.UpdatedAt = DateTime.Now;
     }

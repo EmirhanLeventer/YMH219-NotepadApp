@@ -8,7 +8,10 @@ public class Note
     /// <summary>Her notun benzersiz numarası (listeden seçince doğru notu bulmak için).</summary>
     public int Id { get; set; }
     public string Title { get; set; } = "";
+    /// <summary>İçeriğin düz metin hâli (arama ve .txt dışa aktarma için).</summary>
     public string Content { get; set; } = "";
+    /// <summary>İçeriğin biçimli hâli (kalın, italik...) RTF olarak. Eski notlarda boş olabilir.</summary>
+    public string Rtf { get; set; } = "";
     public string Category { get; set; } = "";
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

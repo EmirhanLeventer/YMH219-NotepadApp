@@ -191,6 +191,11 @@ public partial class MainForm : Form
         RefreshList();
     }
 
+    private void menuExit_Click(object? sender, EventArgs e)
+    {
+        Close();
+    }
+
     /// <summary>Seçili notu .txt dosyası olarak dışa aktarır.</summary>
     private void btnExport_Click(object? sender, EventArgs e)
     {
@@ -255,7 +260,7 @@ public partial class MainForm : Form
         txtTitle.Text = note.Title;
         cmbCategory.Text = note.Category;
         txtContent.Text = note.Content;
-        lblDates.Text = $"Oluşturma: {note.CreatedAt:dd.MM.yyyy HH:mm}    Düzenleme: {note.UpdatedAt:dd.MM.yyyy HH:mm}";
+        lblDates.Text = $"Oluşturma: {note.CreatedAt:dd.MM.yy HH:mm}   Düzenleme: {note.UpdatedAt:dd.MM.yy HH:mm}";
     }
 
     /// <summary>Düzenleme alanını yeni not için boşaltır.</summary>

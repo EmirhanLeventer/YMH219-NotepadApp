@@ -28,6 +28,18 @@ partial class MainForm
     /// </summary>
     private void InitializeComponent()
     {
+        menuStrip = new MenuStrip();
+        menuFile = new ToolStripMenuItem();
+        menuNew = new ToolStripMenuItem();
+        menuSave = new ToolStripMenuItem();
+        menuSep1 = new ToolStripSeparator();
+        menuSaveFile = new ToolStripMenuItem();
+        menuLoadFile = new ToolStripMenuItem();
+        menuExport = new ToolStripMenuItem();
+        menuSep2 = new ToolStripSeparator();
+        menuExit = new ToolStripMenuItem();
+        menuEdit = new ToolStripMenuItem();
+        menuDelete = new ToolStripMenuItem();
         lblSearch = new Label();
         txtSearch = new TextBox();
         lblFilter = new Label();
@@ -48,19 +60,85 @@ partial class MainForm
         statusStrip = new StatusStrip();
         lblCount = new ToolStripStatusLabel();
         lblStatus = new ToolStripStatusLabel();
+        menuStrip.SuspendLayout();
         statusStrip.SuspendLayout();
         SuspendLayout();
+        //
+        // menuStrip
+        //
+        menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuEdit });
+        menuStrip.Location = new Point(0, 0);
+        menuStrip.Name = "menuStrip";
+        menuStrip.Size = new Size(820, 24);
+        //
+        // menuFile
+        //
+        menuFile.DropDownItems.AddRange(new ToolStripItem[] { menuNew, menuSave, menuSep1, menuSaveFile, menuLoadFile, menuExport, menuSep2, menuExit });
+        menuFile.Name = "menuFile";
+        menuFile.Text = "&Dosya";
+        //
+        // menuNew
+        //
+        menuNew.Name = "menuNew";
+        menuNew.ShortcutKeys = Keys.Control | Keys.N;
+        menuNew.Text = "Yeni Not";
+        menuNew.Click += btnNew_Click;
+        //
+        // menuSave
+        //
+        menuSave.Name = "menuSave";
+        menuSave.ShortcutKeys = Keys.Control | Keys.S;
+        menuSave.Text = "Notu Kaydet";
+        menuSave.Click += btnSave_Click;
+        //
+        // menuSaveFile
+        //
+        menuSaveFile.Name = "menuSaveFile";
+        menuSaveFile.Text = "Tüm Notları Dosyaya Kaydet...";
+        menuSaveFile.Click += btnSaveFile_Click;
+        //
+        // menuLoadFile
+        //
+        menuLoadFile.Name = "menuLoadFile";
+        menuLoadFile.ShortcutKeys = Keys.Control | Keys.O;
+        menuLoadFile.Text = "Dosyadan Yükle...";
+        menuLoadFile.Click += btnLoadFile_Click;
+        //
+        // menuExport
+        //
+        menuExport.Name = "menuExport";
+        menuExport.ShortcutKeys = Keys.Control | Keys.E;
+        menuExport.Text = "Seçili Notu TXT Olarak Dışa Aktar...";
+        menuExport.Click += btnExport_Click;
+        //
+        // menuExit
+        //
+        menuExit.Name = "menuExit";
+        menuExit.Text = "Çıkış";
+        menuExit.Click += menuExit_Click;
+        //
+        // menuEdit
+        //
+        menuEdit.DropDownItems.AddRange(new ToolStripItem[] { menuDelete });
+        menuEdit.Name = "menuEdit";
+        menuEdit.Text = "D&üzen";
+        //
+        // menuDelete
+        //
+        menuDelete.Name = "menuDelete";
+        menuDelete.Text = "Notu Sil";
+        menuDelete.Click += btnDelete_Click;
         //
         // lblSearch
         //
         lblSearch.AutoSize = true;
-        lblSearch.Location = new Point(12, 15);
+        lblSearch.Location = new Point(12, 39);
         lblSearch.Name = "lblSearch";
         lblSearch.Text = "Ara:";
         //
         // txtSearch
         //
-        txtSearch.Location = new Point(76, 12);
+        txtSearch.Location = new Point(76, 36);
         txtSearch.Name = "txtSearch";
         txtSearch.PlaceholderText = "başlık veya içerik";
         txtSearch.Size = new Size(186, 23);
@@ -70,14 +148,14 @@ partial class MainForm
         // lblFilter
         //
         lblFilter.AutoSize = true;
-        lblFilter.Location = new Point(12, 44);
+        lblFilter.Location = new Point(12, 68);
         lblFilter.Name = "lblFilter";
         lblFilter.Text = "Kategori:";
         //
         // cmbFilter
         //
         cmbFilter.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbFilter.Location = new Point(76, 41);
+        cmbFilter.Location = new Point(76, 65);
         cmbFilter.Name = "cmbFilter";
         cmbFilter.Size = new Size(186, 23);
         cmbFilter.TabIndex = 11;
@@ -87,7 +165,7 @@ partial class MainForm
         //
         lstNotes.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
         lstNotes.IntegralHeight = false;
-        lstNotes.Location = new Point(12, 72);
+        lstNotes.Location = new Point(12, 96);
         lstNotes.Name = "lstNotes";
         lstNotes.Size = new Size(250, 392);
         lstNotes.TabIndex = 0;
@@ -96,14 +174,14 @@ partial class MainForm
         // lblTitle
         //
         lblTitle.AutoSize = true;
-        lblTitle.Location = new Point(276, 15);
+        lblTitle.Location = new Point(276, 39);
         lblTitle.Name = "lblTitle";
         lblTitle.Text = "Başlık:";
         //
         // txtTitle
         //
         txtTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        txtTitle.Location = new Point(346, 12);
+        txtTitle.Location = new Point(346, 36);
         txtTitle.MaxLength = 100;
         txtTitle.Name = "txtTitle";
         txtTitle.Size = new Size(462, 23);
@@ -112,23 +190,23 @@ partial class MainForm
         // lblCategory
         //
         lblCategory.AutoSize = true;
-        lblCategory.Location = new Point(276, 44);
+        lblCategory.Location = new Point(276, 68);
         lblCategory.Name = "lblCategory";
         lblCategory.Text = "Kategori:";
         //
         // cmbCategory
         //
-        cmbCategory.Location = new Point(346, 41);
+        cmbCategory.Location = new Point(346, 65);
         cmbCategory.MaxLength = 30;
         cmbCategory.Name = "cmbCategory";
-        cmbCategory.Size = new Size(160, 23);
+        cmbCategory.Size = new Size(130, 23);
         cmbCategory.TabIndex = 2;
         //
         // lblDates
         //
         lblDates.AutoSize = true;
         lblDates.ForeColor = Color.DimGray;
-        lblDates.Location = new Point(520, 44);
+        lblDates.Location = new Point(488, 68);
         lblDates.Name = "lblDates";
         lblDates.Text = "Yeni not";
         //
@@ -136,7 +214,7 @@ partial class MainForm
         //
         txtContent.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         txtContent.Font = new Font("Segoe UI", 10.5F);
-        txtContent.Location = new Point(276, 72);
+        txtContent.Location = new Point(276, 96);
         txtContent.Name = "txtContent";
         txtContent.Size = new Size(532, 392);
         txtContent.TabIndex = 3;
@@ -145,7 +223,7 @@ partial class MainForm
         // btnNew
         //
         btnNew.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        btnNew.Location = new Point(276, 471);
+        btnNew.Location = new Point(276, 495);
         btnNew.Name = "btnNew";
         btnNew.Size = new Size(90, 27);
         btnNew.TabIndex = 4;
@@ -156,7 +234,7 @@ partial class MainForm
         // btnSave
         //
         btnSave.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        btnSave.Location = new Point(372, 471);
+        btnSave.Location = new Point(372, 495);
         btnSave.Name = "btnSave";
         btnSave.Size = new Size(90, 27);
         btnSave.TabIndex = 5;
@@ -167,7 +245,7 @@ partial class MainForm
         // btnDelete
         //
         btnDelete.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        btnDelete.Location = new Point(468, 471);
+        btnDelete.Location = new Point(468, 495);
         btnDelete.Name = "btnDelete";
         btnDelete.Size = new Size(90, 27);
         btnDelete.TabIndex = 6;
@@ -178,7 +256,7 @@ partial class MainForm
         // btnExport
         //
         btnExport.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        btnExport.Location = new Point(564, 471);
+        btnExport.Location = new Point(564, 495);
         btnExport.Name = "btnExport";
         btnExport.Size = new Size(120, 27);
         btnExport.TabIndex = 7;
@@ -189,7 +267,7 @@ partial class MainForm
         // btnSaveFile
         //
         btnSaveFile.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        btnSaveFile.Location = new Point(12, 471);
+        btnSaveFile.Location = new Point(12, 495);
         btnSaveFile.Name = "btnSaveFile";
         btnSaveFile.Size = new Size(122, 27);
         btnSaveFile.TabIndex = 8;
@@ -200,7 +278,7 @@ partial class MainForm
         // btnLoadFile
         //
         btnLoadFile.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-        btnLoadFile.Location = new Point(140, 471);
+        btnLoadFile.Location = new Point(140, 495);
         btnLoadFile.Name = "btnLoadFile";
         btnLoadFile.Size = new Size(122, 27);
         btnLoadFile.TabIndex = 9;
@@ -211,7 +289,7 @@ partial class MainForm
         // statusStrip
         //
         statusStrip.Items.AddRange(new ToolStripItem[] { lblCount, lblStatus });
-        statusStrip.Location = new Point(0, 508);
+        statusStrip.Location = new Point(0, 532);
         statusStrip.Name = "statusStrip";
         statusStrip.Size = new Size(820, 22);
         //
@@ -231,7 +309,7 @@ partial class MainForm
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(820, 530);
+        ClientSize = new Size(820, 554);
         Controls.Add(lblSearch);
         Controls.Add(txtSearch);
         Controls.Add(lblFilter);
@@ -250,11 +328,15 @@ partial class MainForm
         Controls.Add(btnSaveFile);
         Controls.Add(btnLoadFile);
         Controls.Add(statusStrip);
+        Controls.Add(menuStrip);
+        MainMenuStrip = menuStrip;
         MinimumSize = new Size(760, 420);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Not Defteri";
         Load += MainForm_Load;
+        menuStrip.ResumeLayout(false);
+        menuStrip.PerformLayout();
         statusStrip.ResumeLayout(false);
         statusStrip.PerformLayout();
         ResumeLayout(false);
@@ -263,6 +345,18 @@ partial class MainForm
 
     #endregion
 
+    private MenuStrip menuStrip;
+    private ToolStripMenuItem menuFile;
+    private ToolStripMenuItem menuNew;
+    private ToolStripMenuItem menuSave;
+    private ToolStripSeparator menuSep1;
+    private ToolStripMenuItem menuSaveFile;
+    private ToolStripMenuItem menuLoadFile;
+    private ToolStripMenuItem menuExport;
+    private ToolStripSeparator menuSep2;
+    private ToolStripMenuItem menuExit;
+    private ToolStripMenuItem menuEdit;
+    private ToolStripMenuItem menuDelete;
     private Label lblSearch;
     private TextBox txtSearch;
     private Label lblFilter;
